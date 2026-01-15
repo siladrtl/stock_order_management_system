@@ -1,0 +1,31 @@
+﻿@model projeWeb.Models.Stock.StockUpdateViewModel
+
+<h2>Ürün Güncelle</h2>
+
+<form method="post">
+    <input type="hidden" asp-for="ItemID" />
+    <input type="hidden" asp-for="StockID" />
+
+    <div class="mb-2">
+        <label>Ürün Adı</label>
+        <input asp-for="ItemName" class="form-control" />
+    </div>
+    <div class="mb-2">
+        <label>Açıklama</label>
+        <input asp-for="Description" class="form-control" />
+    </div>
+    <div class="mb-2">
+        <label>Kategori</label>
+        <input asp-for="Category" class="form-control" />
+    </div>
+    <div class="mb-2">
+        <label>Adet</label>
+        <input asp-for="Quantity" class="form-control" />
+    </div>
+    <div class="mb-2">
+        <label>Min. Değer</label>
+        <input asp-for="MinValue" class="form-control" />
+    </div>
+    <button class="btn btn-primary" type="submit">Güncelle</button>
+    <a href="/Stock" class="btn btn-secondary">İptal</a>
+</form>

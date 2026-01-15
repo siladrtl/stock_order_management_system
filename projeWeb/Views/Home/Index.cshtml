@@ -1,0 +1,165 @@
+﻿@model projeWeb.Models.Home.HomeDashboardViewModel
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    var role = Model.Role;
+}
+
+<div class="container py-4">
+    <h2 class="text-center fw-bold text-primary mb-4">
+        Stok Yönetim Sistemine Hoş Geldiniz, <span class="text-capitalize">@Model.FullName</span>!
+    </h2>
+
+    <div class="row row-cols-1 row-cols-md-4 g-3 mb-3">
+        @if (role == "Admin")
+        {
+            <div class="col">
+                <div class="card border-success shadow-sm text-center h-100">
+                    <div class="card-body p-2">
+                        <h6 class="card-title text-muted"><i class="bi bi-box me-1 text-success"></i> Toplam Ürün</h6>
+                        <h2 class="text-success">@Model.TotalProducts</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="card border-danger shadow-sm text-center h-100">
+                    <div class="card-body p-2">
+                        <h6 class="card-title text-muted"><i class="bi bi-exclamation-triangle me-1 text-danger"></i> Kritik Ürün</h6>
+                        <h2 class="text-danger">@Model.CriticalStock</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="card border-warning shadow-sm text-center h-100">
+                    <div class="card-body p-2">
+                        <h6 class="card-title text-muted"><i class="bi bi-clipboard-data me-1 text-warning"></i> Bekleyen Sipariş</h6>
+                        <h2 class="text-warning">@Model.PendingOrders</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="card border-info shadow-sm text-center h-100">
+                    <div class="card-body p-2">
+                        <h6 class="card-title text-muted"><i class="bi bi-people-fill me-1 text-info"></i> Personel</h6>
+                        <h2 class="text-info">@Model.TotalPersonnel</h2>
+                    </div>
+                </div>
+            </div>
+        }
+        else if (role == "Personel")
+        {
+            <div class="col">
+                <div class="card border-primary shadow-sm text-center h-100">
+                    <div class="card-body p-2">
+                        <h6 class="card-title text-muted"><i class="bi bi-box"></i> Ürün Sayısı</h6>
+                        <h2 class="text-primary">@Model.ProductCount</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="card border-danger shadow-sm text-center h-100">
+                    <div class="card-body p-2">
+                        <h6 class="card-title text-muted"><i class="bi bi-exclamation-triangle me-1 text-danger"></i> Kritik Ürün</h6>
+                        <h2 class="text-danger">@Model.CriticalStock</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="card border-warning shadow-sm text-center h-100">
+                    <div class="card-body p-2">
+                        <h6 class="card-title text-muted"><i class="bi bi-cart-check"></i> Siparişlerim</h6>
+                        <h2 class="text-warning">@Model.MyOrders</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="card border-secondary shadow-sm text-center h-100">
+                    <div class="card-body p-2">
+                        <h6 class="card-title text-muted"><i class="bi bi-hourglass-split"></i> Bekleyen Sipariş</h6>
+                        <h2 class="text-secondary">@Model.MyPendingOrders</h2>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Grafikler -->
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-header fw-semibold">Kategoriye Göre Ürün Sayısı</div>
+                <div class="card-body p-3">
+                    <canvas id="categoryChart" height="180"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3">
+            <div class="card shadow-sm">
+                <div class="card-header fw-semibold">Stok Durumu</div>
+                <div class="card-body p-3">
+                    <canvas id="stockDonut" height="180"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3">
+            <div class="card shadow-sm">
+                <div class="card-header fw-semibold">Sipariş Durumu</div>
+                <div class="card-body p-3">
+                    <canvas id="orderStatusChart" height="180"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const categoryChart = document.getElementById('categoryChart');
+        new Chart(categoryChart, {
+            type: 'bar',
+            data: {
+                labels: @Html.Raw(Json.Serialize(Model.CategoryLabels)),
+                datasets: [{
+                    label: 'Ürün Sayısı',
+                    data: @Html.Raw(Json.Serialize(Model.CategoryCounts)),
+                    backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { stepSize: 1 }
+                    }
+                }
+            }
+        });
+
+        const stockDonut = document.getElementById('stockDonut');
+        new Chart(stockDonut, {
+            type: 'doughnut',
+            data: {
+                labels: ['Kritik', 'Normal'],
+                datasets: [{
+                    data: [@Model.CriticalCount, @Model.NormalCount],
+                    backgroundColor: ['#dc3545', '#198754']
+                }]
+            }
+        });
+
+        const orderStatusChart = document.getElementById('orderStatusChart');
+        new Chart(orderStatusChart, {
+            type: 'doughnut',
+            data: {
+                labels: @Html.Raw(Json.Serialize(Model.OrderStatusLabels)),
+                datasets: [{
+                    data: @Html.Raw(Json.Serialize(Model.OrderStatusCounts)),
+                    backgroundColor: ['#ffc107', '#0d6efd', '#dc3545']
+                }]
+            }
+        });
+    </script>
+}

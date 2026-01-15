@@ -1,0 +1,28 @@
+﻿@model projeWeb.Models.Stock.StockCreateViewModel
+
+<h2>Yeni Ürün Ekle</h2>
+
+<form method="post">
+    <div class="mb-2">
+        <label>Ürün Adı</label>
+        <input asp-for="ItemName" class="form-control" />
+    </div>
+    <div class="mb-2">
+        <label>Açıklama</label>
+        <input asp-for="Description" class="form-control" />
+    </div>
+    <div class="mb-2">
+        <label>Kategori</label>
+        <input asp-for="Category" class="form-control" />
+    </div>
+    <div class="mb-2">
+        <label>Adet</label>
+        <input asp-for="Quantity" class="form-control" />
+    </div>
+    <div class="mb-2">
+        <label>Min. Değer</label>
+        <input asp-for="MinValue" class="form-control" />
+    </div>
+    <button class="btn btn-success" type="submit">Ekle</button>
+    <a href="/Stock" class="btn btn-secondary">İptal</a>
+</form>

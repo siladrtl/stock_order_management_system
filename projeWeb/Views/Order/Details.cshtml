@@ -1,0 +1,75 @@
+﻿@model projeWeb.Models.Order.OrderDetailViewModel
+@{
+    ViewData["Title"] = "Sipariş Detayı";
+}
+
+<div class="container mt-4">
+    <div class="card shadow p-4">
+        <h3 class="mb-4 text-center text-primary">@ViewData["Title"]</h3>
+
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <strong>Belge No:</strong> <span class="text-dark">@Model.DocumentNo</span>
+            </div>
+            <div class="col-md-6">
+                <strong>Tarih:</strong> @Model.CreatedDate.ToString("g")
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <strong>Talep Eden:</strong> @Model.RequestedByEmail
+            </div>
+            <div class="col-md-6">
+                <strong>Durum:</strong>
+                @if (Model.Status == "Pending")
+                {
+                    <span class="badge bg-warning text-dark">Onay Bekliyor</span>
+                }
+                else if (Model.Status == "Approved")
+                {
+                    <span class="badge bg-success">Onaylandı</span>
+                }
+                else if (Model.Status == "Rejected")
+                {
+                    <span class="badge bg-danger">Reddedildi</span>
+                }
+            </div>
+        </div>
+
+        @if (Model.Status != "Pending")
+        {
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <strong>İşlemi Yapan:</strong> @Model.ModifiedByEmail
+                </div>
+                <div class="col-md-6">
+                    <strong>İşlem Tarihi:</strong> @(Model.ModifiedDate?.ToString("g") ?? "-")
+                </div>
+            </div>
+        }
+
+        <ul class="list-group mb-3">
+            @foreach (var line in Model.Lines)
+            {
+                <li class="list-group-item d-flex align-items-center justify-content-start gap-3">
+                    <span class="fw-semibold">@line.ItemName</span>
+                    <span class="badge bg-secondary">Miktar: @line.Quantity</span>
+                </li>
+            }
+        </ul>
+
+        @if (User.IsInRole("Admin") && Model.Status == "Pending")
+        {
+            <div class="text-center mt-4 d-flex justify-content-center gap-3">
+                <form asp-action="Approve" asp-route-id="@Model.OrderID" method="post">
+                    <button type="submit" class="btn btn-success px-4">✅ Onayla</button>
+                </form>
+
+                <form asp-action="Reject" asp-route-id="@Model.OrderID" method="post">
+                    <button type="submit" class="btn btn-danger px-4">❌ Reddet</button>
+                </form>
+            </div>
+        }
+    </div>
+</div>

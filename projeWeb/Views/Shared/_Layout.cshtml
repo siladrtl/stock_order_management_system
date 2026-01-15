@@ -1,0 +1,112 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - projeWeb</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/projeWeb.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .main-wrapper {
+            flex: 1;
+            display: flex;
+        }
+
+        .sidebar {
+            width: 220px;
+            background-color: #f8f9fa;
+            padding: 1rem;
+        }
+
+        .content {
+            flex: 1;
+            padding: 2rem;
+        }
+
+        footer {
+            background-color: #f8f9fa;
+            padding: 1rem 0;
+        }
+
+        .nav-link {
+            font-weight: 500;
+        }
+
+            .nav-link:hover {
+                text-decoration: underline;
+            }
+
+        .btn-back {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- ✅ Üst Gövde -->
+    <div class="main-wrapper">
+        <!-- ✅ Sidebar -->
+        <div class="sidebar">
+            <h5 class="mb-4">📋 Menü</h5>
+            @{
+                var role = Context.Session.GetString("Role");
+            }
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link" href="/Home/Index">🏠 Ana Sayfa</a>
+                </li>
+                @if (role == "Admin")
+                {
+                    <li class="nav-item">
+                        <a class="nav-link" href="/User/Index">👤 Personel Yönetimi</a>
+                    </li>
+                }
+                <li class="nav-item">
+                    <a class="nav-link" href="/Stock/Index">📦 Ürün Yönetimi</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/Order/Index">🧾 Sipariş Yönetimi</a>
+                </li>
+                <li class="nav-item mt-3">
+                    <a class="nav-link text-danger" href="/Auth/LogOut">🚪 Çıkış Yap</a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- ✅ Ana İçerik -->
+        <div class="content">
+            <button class="btn btn-outline-secondary btn-sm btn-back" onclick="window.history.back();">Geri Dön</button>
+            @RenderBody()
+        </div>
+    </div>
+
+    <!-- ✅ Footer -->
+    <footer class="text-center text-muted border-top mt-auto">
+        <div class="container">
+            &copy; 2025 - projeWeb - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

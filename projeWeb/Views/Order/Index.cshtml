@@ -1,0 +1,92 @@
+﻿@model List<projeWeb.Models.Order.OrderListViewModel>
+
+@{
+    ViewData["Title"] = "Siparişler";
+    var userRole = Context.Session.GetString("Role");
+}
+
+<h2>@ViewData["Title"]</h2>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Henüz sipariş bulunmamaktadır.</div>
+}
+else
+{
+    <!-- Filtre Butonları -->
+    <div class="mb-3">
+        @if (userRole == "Admin")
+        {
+            <a href="@Url.Action("AllOrders", new { status = "All" })"
+               class="btn btn-outline-secondary @(ViewBag.CurrentStatus == "All" ? "active" : "")">Tümü</a>
+            <a href="@Url.Action("AllOrders", new { status = "Pending" })"
+               class="btn btn-outline-warning @(ViewBag.CurrentStatus == "Pending" ? "active" : "")">Onay Bekleyen</a>
+            <a href="@Url.Action("AllOrders", new { status = "Approved" })"
+               class="btn btn-outline-success @(ViewBag.CurrentStatus == "Approved" ? "active" : "")">Onaylanan</a>
+            <a href="@Url.Action("AllOrders", new { status = "Rejected" })"
+               class="btn btn-outline-danger @(ViewBag.CurrentStatus == "Rejected" ? "active" : "")">Reddedilen</a>
+        }
+        else
+        {
+            <a href="@Url.Action("MyOrders", new { status = "All" })"
+               class="btn btn-outline-secondary @(ViewBag.CurrentStatus == "All" ? "active" : "")">Tümü</a>
+            <a href="@Url.Action("MyOrders", new { status = "Pending" })"
+               class="btn btn-outline-warning @(ViewBag.CurrentStatus == "Pending" ? "active" : "")">Onay Bekleyen</a>
+            <a href="@Url.Action("MyOrders", new { status = "Approved" })"
+               class="btn btn-outline-success @(ViewBag.CurrentStatus == "Approved" ? "active" : "")">Onaylanan</a>
+            <a href="@Url.Action("MyOrders", new { status = "Rejected" })"
+               class="btn btn-outline-danger @(ViewBag.CurrentStatus == "Rejected" ? "active" : "")">Reddedilen</a>
+        }
+    </div>
+
+    <!-- Sipariş Tablosu -->
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Belge No</th>
+                <th>Sipariş Tarihi</th>
+                <th>Durum</th>
+                <th>Miktar</th>
+                <th>İşlem</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var order in Model)
+            {
+                var rowClass = order.Status switch
+                {
+                    "Pending" => "table-warning",
+                    "Approved" => "table-success",
+                    "Rejected" => "table-danger",
+                    _ => ""
+                };
+                <tr class="@rowClass">
+                    <td>@order.DocumentNo</td>
+                    <td>@order.CreatedDate.ToString("g")</td>
+                    <td>
+                        @if (order.Status == "Pending")
+                        {
+                            <span class="badge bg-warning text-dark">Onay Bekliyor</span>
+                        }
+                        else if (order.Status == "Approved")
+                        {
+                            <span class="badge bg-success">Onaylandı</span>
+                        }
+                        else if (order.Status == "Rejected")
+                        {
+                            <span class="badge bg-danger">Reddedildi</span>
+                        }
+                        else
+                        {
+                            @order.Status
+                        }
+                    </td>
+                    <td>@order.TotalQuantity</td>
+                    <td>
+                        <a href="/Order/Details/@order.OrderID" class="btn btn-sm btn-info">Detay</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

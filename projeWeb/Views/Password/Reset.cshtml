@@ -1,0 +1,36 @@
+﻿@model projeWeb.Models.Auth.ResetPasswordVm
+@{
+    ViewData["Title"] = "Yeni Şifre";
+}
+<div class="container mt-5" style="max-width:480px;">
+    <h3 class="mb-3">Yeni Şifre</h3>
+    <p class="text-muted">E-posta: <strong>@Model.Email</strong></p>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">@ViewBag.Error</div>
+    }
+
+    <form method="post">
+        <input type="hidden" asp-for="Email" />
+        <div class="mb-3">
+            <label class="form-label">Doğrulama Kodu</label>
+            <input asp-for="Code" class="form-control" maxlength="6" />
+            <span asp-validation-for="Code" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Yeni Şifre</label>
+            <input asp-for="NewPassword" class="form-control" type="password" />
+            <span asp-validation-for="NewPassword" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Yeni Şifre (Tekrar)</label>
+            <input asp-for="NewPasswordConfirm" class="form-control" type="password" />
+            <span asp-validation-for="NewPasswordConfirm" class="text-danger"></span>
+        </div>
+        <button class="btn btn-success w-100" type="submit">Şifreyi Güncelle</button>
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

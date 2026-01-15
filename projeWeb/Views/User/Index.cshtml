@@ -1,0 +1,47 @@
+﻿@model List<projeWeb.Models.User.UserListItemViewModel>
+@{
+    ViewData["Title"] = "Personel Listesi";
+}
+<h2>@ViewData["Title"]</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<form method="get" asp-controller="User" asp-action="Index" class="mb-3 d-flex gap-2">
+    <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="İsim veya Soyisim ara..." />
+    <button type="submit" class="btn btn-primary">Ara</button>
+</form>
+
+<a class="btn btn-success mb-3" asp-action="Create">+ Personel Ekle</a>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Ad</th>
+            <th>Soyad</th>
+            <th>Email</th>
+            <th style="width:180px">İşlemler</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var p in Model)
+        {
+            <tr>
+                <td>@p.FirstName</td>
+                <td>@p.LastName</td>
+                <td>@p.Email</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@p.UserID" class="btn btn-sm btn-warning">Güncelle</a>
+                    <a asp-action="Delete" asp-route-id="@p.UserID" class="btn btn-sm btn-danger"
+                       onclick="return confirm('Silmek istediğinizden emin misiniz?')">Sil</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
